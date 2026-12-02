@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       green: { light: ['linear-gradient(45deg, #4CAF50, #2E7D32)', 'linear-gradient(45deg, #2E7D32, #1B5E20)', '#4CAF50'], dark: ['linear-gradient(45deg, #81c784, #4caf50)', 'linear-gradient(45deg, #4caf50, #1b5e20)', '#4caf50'] },
       purple: { light: ['linear-gradient(45deg, #673AB7, #4527A0)', 'linear-gradient(45deg, #4527A0, #311B92)', '#673AB7'], dark: ['linear-gradient(45deg, #9575cd, #673ab7)', 'linear-gradient(45deg, #673ab7, #311b92)', '#673ab7'] },
       pink: { light: ['linear-gradient(45deg, #ff69b4, #ff1493)', 'linear-gradient(45deg, #ff1493, #c71585)', '#ff1493'], dark: ['linear-gradient(45deg, #ff80ab, #ff4081)', 'linear-gradient(45deg, #ff4081, #d81b60)', '#ff4081'] },
-      newyear: { light: ['linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)', 'linear-gradient(135deg, #3b82f6, #1d4ed8)', '#e2e8f0'], dark: ['linear-gradient(135deg, #020617 0%, #0f172a 50%, #1e293b 100%)', 'linear-gradient(135deg, #3b82f6, #1d4ed8)', '#f1f5f9'] }
+      newyear: { light: ['linear-gradient(135deg, #0a0a1a 0%, #1e1b4b 45%, #2d2d44 100%)', 'linear-gradient(135deg, #22c55e 0%, #ef4444 50%, #22c55e 100%)', '#f1f5f9'], dark: ['linear-gradient(135deg, #02020a 0%, #0a0a1a 45%, #14142b 100%)', 'linear-gradient(135deg, #22c55e 0%, #ef4444 50%, #22c55e 100%)', '#ffffff'] }
     };
     const root = document.documentElement;
     const selected = themes[template] || themes.default;
@@ -800,7 +800,7 @@ chrome.runtime.sendMessage({ action: 'getSettings' }, async (response) => {
     else if (theme === 'green') gradient = 'linear-gradient(90deg,#81c784,#4caf50,#1b5e20)';
     else if (theme === 'purple') gradient = 'linear-gradient(90deg,#9575cd,#673ab7,#311b92)';
     else if (theme === 'pink') gradient = 'linear-gradient(90deg,#ff80ab,#ff4081,#d81b60)';
-    else if (theme === 'newyear') gradient = 'linear-gradient(90deg,#0f172a,#1e293b,#334155)';
+    else if (theme === 'newyear') gradient = 'linear-gradient(90deg,#0a0a1a,#1e1b4b,#2d2d44)';
     else gradient = 'linear-gradient(90deg,#f09433 0%,#e6683c 30%,#dc2743 60%,#bc1888 100%)';
     header.style.background = gradient;
     header.style.webkitBackgroundClip = 'text';
