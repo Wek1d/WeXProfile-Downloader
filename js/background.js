@@ -219,7 +219,7 @@ async function handleProfileAnalysis(url, tabId, isContextMenuClick) {
     })
     .catch(async (error) => {
       console.error("WeXProfile Hata: Profil analizi başarısız oldu.", error.message);
-      sendNotification("errorTitle", "profileFetchError", { critical: true });
+      sendNotification("errorTitle", "profileFetchError", { critical: false });
       await chrome.storage.local.remove(['cachedProfile', 'cacheUrl', 'cacheTimestamp']);
       throw error;
     })
