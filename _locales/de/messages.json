@@ -92,5 +92,7 @@
   "selectAllLabel": { "message": "Alle auswählen" },
   "rescanBtn": { "message": "Erneut scannen" },
   "verifyingLabel": { "message": "Wird überprüft" },
-  "verifyStartMessage": { "message": "Nicht-Follower werden überprüft..." }
+  "verifyStartMessage": { "message": "Nicht-Follower werden überprüft..." },
+  "themeNewYearTitle": { "message": "Neujahr" },
+  "notifyErrorsOnlyLabel": { "message": "Nur kritische Fehler" }
 }

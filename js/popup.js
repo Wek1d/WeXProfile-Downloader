@@ -40,6 +40,7 @@ document.addEventListener('DOMContentLoaded', async function() {
   const languageSelect = document.getElementById('languageSelect');
   const buttonStyleToggle = document.getElementById('buttonStyleToggle');
   const followerChangeToggle = document.getElementById('followerChangeToggle');
+  const notifyErrorsOnlyToggle = document.getElementById('notifyErrorsOnlyToggle');
   
 
   let i18nMessages = {};
@@ -70,6 +71,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     languageSelect.value = settings.language;
     buttonStyleToggle.checked = settings.buttonStyle === 'classic';
     followerChangeToggle.checked = settings.showFollowerChange;
+    notifyErrorsOnlyToggle.checked = settings.notifyErrorsOnly !== false;
     
     const currentActiveTheme = document.querySelector('.theme-option.active');
     if (currentActiveTheme) {
@@ -87,7 +89,8 @@ document.addEventListener('DOMContentLoaded', async function() {
       blue: { light: ['linear-gradient(45deg, #0095f6, #0076a8)', 'linear-gradient(45deg, #0076a8, #005f7f)', '#0095f6'], dark: ['linear-gradient(45deg, #42a5f5, #2196f3)', 'linear-gradient(45deg, #2196f3, #0d47a1)', '#2196f3'] },
       green: { light: ['linear-gradient(45deg, #4CAF50, #2E7D32)', 'linear-gradient(45deg, #2E7D32, #1B5E20)', '#4CAF50'], dark: ['linear-gradient(45deg, #81c784, #4caf50)', 'linear-gradient(45deg, #4caf50, #1b5e20)', '#4caf50'] },
       purple: { light: ['linear-gradient(45deg, #673AB7, #4527A0)', 'linear-gradient(45deg, #4527A0, #311B92)', '#673AB7'], dark: ['linear-gradient(45deg, #9575cd, #673ab7)', 'linear-gradient(45deg, #673ab7, #311b92)', '#673ab7'] },
-      pink: { light: ['linear-gradient(45deg, #ff69b4, #ff1493)', 'linear-gradient(45deg, #ff1493, #c71585)', '#ff1493'], dark: ['linear-gradient(45deg, #ff80ab, #ff4081)', 'linear-gradient(45deg, #ff4081, #d81b60)', '#ff4081'] }
+      pink: { light: ['linear-gradient(45deg, #ff69b4, #ff1493)', 'linear-gradient(45deg, #ff1493, #c71585)', '#ff1493'], dark: ['linear-gradient(45deg, #ff80ab, #ff4081)', 'linear-gradient(45deg, #ff4081, #d81b60)', '#ff4081'] },
+      newyear: { light: ['linear-gradient(135deg, #fbbf24 0%, #f59e0b 45%, #d97706 100%)', 'linear-gradient(135deg, #1e3a8a, #3b82f6)', '#f59e0b'], dark: ['linear-gradient(135deg, #fbbf24 0%, #f59e0b 45%, #d97706 100%)', 'linear-gradient(135deg, #1e3a8a, #3b82f6)', '#f59e0b'] }
     };
     const root = document.documentElement;
     const selected = themes[template] || themes.default;
@@ -385,6 +388,7 @@ chrome.runtime.sendMessage({ action: 'getSettings' }, async (response) => {
   languageSelect.addEventListener('change', (e) => { currentSettings.language = e.target.value; saveSettings(); localizeHtml(currentSettings.language).then(() => window.location.reload()); });
   buttonStyleToggle.addEventListener('change', (e) => { currentSettings.buttonStyle = e.target.checked ? 'classic' : 'modern'; saveSettings(); applySettings(currentSettings); });
   followerChangeToggle.addEventListener('change', (e) => { currentSettings.showFollowerChange = e.target.checked; saveSettings(); window.location.reload(); });
+  notifyErrorsOnlyToggle.addEventListener('change', (e) => { currentSettings.notifyErrorsOnly = e.target.checked; saveSettings(); });
   
   themeOptions.forEach(btn => btn.addEventListener('click', () => {
     document.querySelector('.theme-option.active')?.classList.remove('active');
@@ -796,6 +800,7 @@ chrome.runtime.sendMessage({ action: 'getSettings' }, async (response) => {
     else if (theme === 'green') gradient = 'linear-gradient(90deg,#81c784,#4caf50,#1b5e20)';
     else if (theme === 'purple') gradient = 'linear-gradient(90deg,#9575cd,#673ab7,#311b92)';
     else if (theme === 'pink') gradient = 'linear-gradient(90deg,#ff80ab,#ff4081,#d81b60)';
+    else if (theme === 'newyear') gradient = 'linear-gradient(90deg,#fbbf24,#f59e0b,#d97706)';
     else gradient = 'linear-gradient(90deg,#f09433 0%,#e6683c 30%,#dc2743 60%,#bc1888 100%)';
     header.style.background = gradient;
     header.style.webkitBackgroundClip = 'text';

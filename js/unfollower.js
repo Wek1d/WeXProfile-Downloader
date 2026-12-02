@@ -1,13 +1,15 @@
 export class UnfollowerScanner {
-    constructor({ userId, csrfToken, fetchFollowingPage, verifyFollowedBy, getProfileStats, unfollowUser, onProgress, onResult, onComplete, onUnfollowProgress, config }) {
+    constructor({ userId, csrfToken, fetchFollowingPage, fetchFollowersPage, verifyFollowedBy, getProfileStats, unfollowUser, onProgress, onResult, onComplete, onUnfollowProgress, config }) {
         this.userId = userId;
         this.csrfToken = csrfToken;
         this.fetchFollowingPage = fetchFollowingPage;
+        this.fetchFollowersPage = fetchFollowersPage;
         this.verifyFollowedBy = verifyFollowedBy;
         this.getProfileStats = getProfileStats;
         this.unfollowUser = unfollowUser;
         this.skipped = [];
         this.following = [];
+        this.followers = [];
         this.unfollowers = [];
         this.isPaused = false;
         this.isScanning = false;
@@ -18,11 +20,13 @@ export class UnfollowerScanner {
         this.onComplete = onComplete || (() => {});
         this.onUnfollowProgress = onUnfollowProgress || (() => {});
 
+        // Varsayılan gecikmeler: tarayıcı konsolundaki komutlara yakın tutulmuştur
+        // (daha önce per-kullanıcı doğrulama nedeniyle dakikalar sürüyordu).
         this.config = config || {
-            timeBetweenRequests: 1800,
-            timeAfterFiveRequests: 12000,
-            timeBetweenUnfollows: 4000,
-            timeAfterFiveUnfollows: 180000
+            timeBetweenRequests: 700,
+            timeAfterFiveRequests: 3500,
+            timeBetweenUnfollows: 2500,
+            timeAfterFiveUnfollows: 60000
         };
     }
 
@@ -52,9 +56,9 @@ export class UnfollowerScanner {
     }
 
     
-    async _fetchUsers(type, expectedTotal = 0) {
-        if (typeof this.fetchFollowingPage !== 'function') {
-            throw new Error('Takip listesi sağlayıcısı tanımlı değil.');
+    async _fetchPageList(fetchPage, typeLabel, expectedTotal = 0) {
+        if (typeof fetchPage !== 'function') {
+            throw new Error(`${typeLabel} listesi sağlayıcısı tanımlı değil.`);
         }
 
         let users = [];
@@ -77,7 +81,7 @@ export class UnfollowerScanner {
 
             while (retryCount < maxRetries && !success && !this.stopScan) {
                 try {
-                    result = await this.fetchFollowingPage(maxId);
+                    result = await fetchPage(maxId);
 
                     if (!result || !result.ok) {
                         const status = result ? result.status : null;
@@ -94,14 +98,14 @@ export class UnfollowerScanner {
                 } catch (error) {
                     retryCount++;
                     if (retryCount >= maxRetries) {
-                        this.onProgress({ type: 'error', message: `Tarama hatası (${type}): ${error.message}` });
+                        this.onProgress({ type: 'error', message: `${typeLabel} tarama hatası: ${error.message}` });
                         hasNextPage = false;
                         break;
                     }
                     const backoff = Math.pow(2, retryCount) * 1000;
                     this.onProgress({
                         type: 'warning',
-                        message: `Hız sınırı aşıldı, ${backoff / 1000} saniye bekleniyor...`
+                        message: `${typeLabel} hız sınırı aşıldı, ${backoff / 1000} saniye bekleniyor...`
                     });
                     await this._sleep(backoff);
                 }
@@ -131,7 +135,7 @@ export class UnfollowerScanner {
             if (users.length > total) total = users.length;
 
             this.onProgress({
-                type: type,
+                type: typeLabel,
                 scanned: users.length,
                 total: total,
                 percentage: total > 0 ? Math.min(100, Math.round((users.length / total) * 100)) : 0
@@ -172,104 +176,15 @@ export class UnfollowerScanner {
         }
     }
 
-
-    async _verifyFollowBack(user) {
-        if (typeof this.verifyFollowedBy !== 'function') {
-            throw new Error('Arkadaşlık doğrulama sağlayıcısı tanımlı değil.');
-        }
-
-        const maxRetries = 4;
-        for (let attempt = 1; attempt <= maxRetries && !this.stopScan; attempt++) {
-            try {
-                const status = await this.verifyFollowedBy(user.id);
-                if (!status || typeof status.followed_by !== 'boolean') {
-                    throw new Error('followed_by alanı yok');
-                }
-                this.consecutiveFailures = 0;
-                return status.followed_by;
-            } catch (error) {
-                const rateLimited = error.status === 429 || /HTTP 429/.test(error.message || '');
-                if (attempt >= maxRetries) {
-                    this.consecutiveFailures = (this.consecutiveFailures || 0) + 1;
-                    this.skipped.push(user);
-                    this.onProgress({
-                        type: 'warning',
-                        message: `Doğrulama atlandı (@${user.username || user.id}): ${error.message}`
-                    });
-                    return null;
-                }
-                
-                const wait = rateLimited ? 30000 * attempt : 2000 * attempt;
-                if (rateLimited) {
-                    this.onProgress({
-                        type: 'warning',
-                        message: `Hız sınırı (429), ${Math.round(wait / 1000)} sn bekleniyor...`
-                    });
-                }
-                await this._sleep(wait);
-            }
-        }
-        return null;
-    }
-
-        async _verifyFriendships(candidates) {
-        const found = [];
-        const total = candidates.length;
-        let requestCount = 0;
-
-        for (let i = 0; i < candidates.length; i++) {
-            if (this.stopScan) break;
-
-            while (this.isPaused && !this.stopScan) {
-                await this._sleep(1000);
-            }
-            if (this.stopScan) break;
-
-            const user = candidates[i];
-            const followedBy = await this._verifyFollowBack(user);
-
-
-            if (followedBy === null && (this.consecutiveFailures || 0) >= 5) {
-                this.onProgress({
-                    type: 'error',
-                    message: 'Instagram isteklerinizi geçici olarak sınırlıyor. Taramayı durdurdum; birkaç saat sonra tekrar deneyin.'
-                });
-                this.stopScan = true;
-                break;
-            }
-
-            if (followedBy === false) {
-                found.push(user);
-                
-                this.onResult([user], true);
-            }
-
-            this.onProgress({
-                type: 'verify',
-                scanned: i + 1,
-                total: total,
-                percentage: total > 0 ? Math.round(((i + 1) / total) * 100) : 100
-            });
-
-            requestCount++;
-            const baseDelay = (requestCount % 5 === 0)
-                ? this.config.timeAfterFiveRequests
-                : this.config.timeBetweenRequests;
-
-            if (i + 1 < candidates.length && !this.stopScan) {
-                await this._sleep(this._getNaturalDelay(baseDelay));
-            }
-        }
-
-        return found;
-    }
-
     async scan() {
         if (this.isScanning) return;
         this.isScanning = true;
         this.isPaused = false;
         this.stopScan = false;
         this.skipped = [];
+        this.following = [];
+        this.followers = [];
+        this.unfollowers = [];
         this.consecutiveFailures = 0;
 
         this.onProgress({ type: 'start' });
@@ -279,18 +194,27 @@ export class UnfollowerScanner {
             const profileStats = await this._getProfileStats(this.userId);
             if (this.stopScan) return;
 
-            
             const expectedFollowing = profileStats && typeof profileStats.following === 'number'
                 ? profileStats.following
                 : 0;
-            this.following = await this._fetchUsers('following', expectedFollowing);
+            const expectedFollowers = profileStats && typeof profileStats.followers === 'number'
+                ? profileStats.followers
+                : 0;
+
+            
+            this.following = await this._fetchPageList(this.fetchFollowingPage, 'following', expectedFollowing);
             if (this.stopScan) return;
 
             
-            this.onProgress({ type: 'verify_start' });
-            this.unfollowers = await this._verifyFriendships(this.following);
+            this.followers = await this._fetchPageList(this.fetchFollowersPage, 'followers', expectedFollowers);
             if (this.stopScan) return;
 
+            
+            const followerIds = new Set(this.followers.map(u => u.id));
+            this.unfollowers = this.following.filter(u => !followerIds.has(u.id));
+
+            
+            this.onProgress({ type: 'verify_start' });
             this.onResult(this.unfollowers, false);
             this.onComplete({
                 success: true,

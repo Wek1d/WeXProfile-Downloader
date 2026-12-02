@@ -2,9 +2,11 @@ import { UnfollowerScanner } from './unfollower.js';
 
 let currentLanguage = 'tr';
 let i18nCache = {};
+let notifyErrorsOnly = true;
 
-chrome.storage.sync.get(['language'], (data) => {
+chrome.storage.sync.get(['language', 'notifyErrorsOnly'], (data) => {
   currentLanguage = data.language || 'tr';
+  notifyErrorsOnly = data.notifyErrorsOnly !== false;
   loadMessages(currentLanguage);
 });
 
@@ -36,6 +38,10 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
         });
       });
     }
+  }
+
+  if (area === 'sync' && changes.notifyErrorsOnly) {
+    notifyErrorsOnly = changes.notifyErrorsOnly.newValue !== false;
   }
 });
 
@@ -113,11 +119,12 @@ chrome.runtime.onInstalled.addListener(async (details) => {
       buttonStyle: 'modern',
       showFollowerChange: true,
       language: 'en',
+      notifyErrorsOnly: true,
       scanTimings: {
-        scanDelay: 2100,
-        scanDelayAfterFive: 15000,
-        unfollowDelay: 4800,
-        unfollowDelayAfterFive: 200000
+        scanDelay: 800,
+        scanDelayAfterFive: 4000,
+        unfollowDelay: 3000,
+        unfollowDelayAfterFive: 60000
       }
     });
     chrome.storage.local.set({ [PROFILE_HISTORY_KEY]: {} });
@@ -130,11 +137,12 @@ chrome.runtime.onInstalled.addListener(async (details) => {
       buttonStyle: 'modern',
       showFollowerChange: true,
       language: 'en',
+      notifyErrorsOnly: true,
       scanTimings: {
-        scanDelay: 2100,
-        scanDelayAfterFive: 15000,
-        unfollowDelay: 4800,
-        unfollowDelayAfterFive: 200000
+        scanDelay: 800,
+        scanDelayAfterFive: 4000,
+        unfollowDelay: 3000,
+        unfollowDelayAfterFive: 60000
       }
     };
     const merged = {};
@@ -164,7 +172,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       sendNotification("infoTitle", "photoDownloaded");
     } catch (error) {
       console.error("Sağ tık indirme hatası:", error);
-      sendNotification("errorTitle", "downloadPhotoError");
+      sendNotification("errorTitle", "downloadPhotoError", { critical: true });
     }
   }
 
@@ -175,7 +183,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       chrome.tabs.create({ url: hdUrl });
     } catch (error) {
       console.error("Sağ tık yeni sekme hatası:", error);
-      sendNotification("errorTitle", "openHdPhotoError");
+      sendNotification("errorTitle", "openHdPhotoError", { critical: true });
     }
   }
 });
@@ -186,7 +194,7 @@ chrome.action.onClicked.addListener((tab) => {
         if (currentTab && currentTab.url && currentTab.url.includes("instagram.com")) {
             chrome.action.setPopup({ tabId: currentTab.id, popup: "popup.html" });
         } else {
-            sendNotification("errorTitle", "notInstagramPageError");
+            console.error("WeXProfile: Uzantı sadece Instagram sayfalarında kullanılabilir.");
         }
     });
 });
@@ -211,7 +219,7 @@ async function handleProfileAnalysis(url, tabId, isContextMenuClick) {
     })
     .catch(async (error) => {
       console.error("WeXProfile Hata: Profil analizi başarısız oldu.", error.message);
-      sendNotification("errorTitle", "profileFetchError");
+      sendNotification("errorTitle", "profileFetchError", { critical: true });
       await chrome.storage.local.remove(['cachedProfile', 'cacheUrl', 'cacheTimestamp']);
       throw error;
     })
@@ -811,6 +819,26 @@ async function fetchFollowingPage(tabId, userId, maxId) {
   });
 }
 
+async function fetchFollowersPage(tabId, userId, maxId) {
+  const csrfToken = await getCookie('csrftoken');
+  let url = `https://www.instagram.com/api/v1/friendships/${encodeURIComponent(userId)}/followers/?count=${FOLLOWING_PAGE_SIZE}`;
+  if (maxId) {
+    url += `&max_id=${encodeURIComponent(maxId)}`;
+  }
+
+  return runPageFetch(tabId, {
+    url,
+    method: 'GET',
+    csrfToken: csrfToken || '',
+    headers: {
+      'accept': '*/*',
+      'x-ig-app-id': IG_APP_ID,
+      'x-asbd-id': IG_ASBD_ID,
+      'x-requested-with': 'XMLHttpRequest'
+    }
+  });
+}
+
 
 async function queryUserFriendship(tabId, userId) {
   const csrfToken = await getCookie('csrftoken');
@@ -976,7 +1004,7 @@ async function openHdProfilePhoto() {
       chrome.tabs.create({ url: hdUrl });
     } catch (error) {
       console.error("HD fotoğraf açılırken hata:", error);
-      sendNotification("errorTitle", "openHdPhotoError");
+      sendNotification("errorTitle", "openHdPhotoError", { critical: true });
     }
   } else {
     sendNotification("errorTitle", "noCachedDataError");
@@ -996,7 +1024,7 @@ async function downloadProfilePhoto() {
       });
     } catch (error) {
       console.error("HD fotoğraf indirilirken hata:", error);
-      sendNotification("errorTitle", "downloadPhotoError");
+      sendNotification("errorTitle", "downloadPhotoError", { critical: true });
     }
   } else {
     sendNotification("errorTitle", "noCachedDataError");
@@ -1018,14 +1046,18 @@ async function downloadJSON() {
         });
       } catch (error) {
         console.error("WeXProfile Hata: JSON indirilirken bir hata oluştu.", error);
-        sendNotification("errorTitle", "downloadPhotoError");
+        sendNotification("errorTitle", "downloadPhotoError", { critical: true });
       }
     } else {
     sendNotification("errorTitle", "noCachedDataError");
   }
 }
 
-function sendNotification(titleKey, messageKey) {
+function sendNotification(titleKey, messageKey, { critical = false } = {}) {
+  if (notifyErrorsOnly && !critical) {
+    console.log(`[WeXProfile] ${t(titleKey)}: ${t(messageKey)}`);
+    return;
+  }
   chrome.notifications.create({
     type: "basic",
     iconUrl: chrome.runtime.getURL("icon.png"),
@@ -1129,7 +1161,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         sendResponse({ success: true });
         break;
       case 'getSettings':
-        const settings = await chrome.storage.sync.get(['darkMode', 'fontFamily', 'themeTemplate', 'buttonStyle', 'showFollowerChange', 'language']);
+        const settings = await chrome.storage.sync.get(['darkMode', 'fontFamily', 'themeTemplate', 'buttonStyle', 'showFollowerChange', 'language', 'notifyErrorsOnly']);
         sendResponse({ success: true, settings });
         break;
       case 'setSettings': await chrome.storage.sync.set(request.settings); sendResponse({ success: true }); break;
@@ -1144,7 +1176,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         const userId = await getCookie('ds_user_id');
         const csrfToken = await getCookie('csrftoken');
         if (!userId || !csrfToken) {
-          sendNotification("errorTitle", "LoginUnfollow");
+          sendNotification("errorTitle", "LoginUnfollow", { critical: true });
           return;
         }
 
@@ -1152,7 +1184,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         try {
           scanTabId = await resolveInstagramTabId();
         } catch (error) {
-          sendNotification("errorTitle", "notInstagramPageError");
+          console.error("WeXProfile: Instagram sayfası bulunamadı.", error.message);
           chrome.runtime.sendMessage({ action: 'scanProgress', data: { type: 'error', message: error.message } }).catch(() => {});
           return;
         }
@@ -1171,12 +1203,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
             timeAfterFiveUnfollows: scanTimings.unfollowDelayAfterFive
           };
         } else {
-          config = { timeBetweenRequests: 1800, timeAfterFiveRequests: 12000, timeBetweenUnfollows: 4000, timeAfterFiveUnfollows: 180000 };
+          config = { timeBetweenRequests: 700, timeAfterFiveRequests: 3500, timeBetweenUnfollows: 2500, timeAfterFiveUnfollows: 60000 };
         }
         currentScanner = new UnfollowerScanner({
             userId, csrfToken,
             fetchFollowingPage: (maxId) => fetchFollowingPage(scanTabId, userId, maxId),
-            verifyFollowedBy: (targetUserId) => queryUserFriendship(scanTabId, targetUserId),
+            fetchFollowersPage: (maxId) => fetchFollowersPage(scanTabId, userId, maxId),
             getProfileStats: (targetUserId) => getProfileStatsForUser(scanTabId, targetUserId),
             unfollowUser: (targetUserId) => unfollowUserViaPage(null, targetUserId),
             onProgress: (p) => chrome.runtime.sendMessage({ action: 'scanProgress', data: p }),

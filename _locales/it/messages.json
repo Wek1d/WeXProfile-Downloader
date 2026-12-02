@@ -92,5 +92,7 @@
   "selectAllLabel": { "message": "Seleziona tutto" },
   "rescanBtn": { "message": "Riscansiona" },
   "verifyingLabel": { "message": "Verifica in corso" },
-  "verifyStartMessage": { "message": "Verifica dei non follower..." }
+  "verifyStartMessage": { "message": "Verifica dei non follower..." },
+  "themeNewYearTitle": { "message": "Capodanno" },
+  "notifyErrorsOnlyLabel": { "message": "Solo errori critici" }
 }

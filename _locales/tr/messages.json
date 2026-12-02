@@ -280,5 +280,11 @@
 },
 "verifyStartMessage": {
   "message": "Takip etmeyenler doğrulanıyor..."
+},
+"themeNewYearTitle": {
+  "message": "Yılbaşı"
+},
+"notifyErrorsOnlyLabel": {
+  "message": "Sadece kritik hatalar bildirilsin"
 }
 }
