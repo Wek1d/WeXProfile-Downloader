@@ -115,12 +115,12 @@ If you prefer not to use an extension store or want to load the source directly:
 
 ## Changelog
 ### Version 3.4.2 (Latest)
-- **✨ New Year theme** – Added a subtle "New Year" color palette (night blue + gold). UI structure unchanged; selectable from Settings → Color Theme. Switch back to "Default" anytime after January.
+- **🎄 Festive New Year Theme** – Added a full New Year / Christmas theme with a crimson, evergreen & gold palette, twinkling top holiday lights, gentle falling snow, animated 🎄 header accent, and full Light & Dark mode support. Selectable from Settings → Color Theme.
 - **⚡ Faster unfollower scan** – Removed the slow per-user GraphQL friendship check. The scanner now fetches the followers list once and compares locally, reducing scan time from minutes to seconds for ~100 accounts. Default delays lowered for snappier performance.
 - **🔕 Quieter notifications** – Only critical errors now trigger browser notifications. Added a "Only critical errors" toggle (enabled by default). Non-Instagram pages no longer show notifications (logged to console only).
-- **📦 Version bumped to 3.4.2**, new i18n keys added for all 6 languages, plus `YILBASI-TEMA-GERI-ALMA.txt` guide for reverting the theme after January.
+- **📦 Version bumped to 3.4.2** and localized theme titles added for all 6 supported languages.
 
-### Version 3.4.1 (Latest)
+### Version 3.4.1
 - **Fixed (unfollow):** Instagram removed the old `/web/friendships/{id}/unfollow/` endpoint (it returned 404). Unfollow now uses `POST /api/v1/friendships/destroy/{id}/`, sent from inside the Instagram tab with the same tokens the web app uses.
 - **Fixed (rate limits):** HTTP 429 during verification now triggers a long back-off (30 s, 60 s, ...) instead of a 2 s retry. After 5 consecutive failures the scan stops safely and keeps the results found so far.
 - **Safety:** Bulk unfollow stops immediately when Instagram answers with 429 / `feedback_required` instead of continuing.

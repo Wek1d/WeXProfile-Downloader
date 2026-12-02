@@ -20,52 +20,7 @@
   --preview-green: linear-gradient(45deg, #4CAF50, #2E7D32);
   --preview-purple: linear-gradient(45deg, #673AB7, #4527A0);
   --preview-pink: linear-gradient(45deg, #ff69b4, #ff1493);
-  --preview-newyear: linear-gradient(135deg, #0a0a1a, #1e1b4b, #2d2d44);
-
-/* Yılbaşı teması dekorasyonu — kenarlara süs, üste noel şeridi */
-[data-template="newyear"] .header::before {
-  content: "";
-  position: absolute;
-  top: -8px;
-  left: 0;
-  right: 0;
-  height: 8px;
-  background: repeating-linear-gradient(90deg, #ef4444, #ef4444 6px, #22c55e 6px, #22c55e 12px);
-  z-index: 1;
-  pointer-events: none;
-}
-
-[data-template="newyear"] body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 28px;
-  background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.05) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.05) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.05) 75%, transparent);
-  background-size: 100% 40px;
-  z-index: 10000;
-  pointer-events: none;
-}
-
-[data-template="newyear"] body::after {
-  content: "";
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 28px;
-  background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.05) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.05) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.05) 75%, transparent);
-  background-size: 100% 40px;
-  z-index: 10000;
-  pointer-events: none;
-}
-
-[data-template="newyear"] body {
-  background:
-    linear-gradient(135deg, #0a0a1a 0%, #1e1b4b 45%, #2d2d44 100%),
-    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.02) 2px, rgba(255,255,255,0.02) 4px);
-}
+  --preview-newyear: linear-gradient(135deg, #c81e1e 0%, #15803d 55%, #fbbf24 100%);
 
   --text-color: #262626;
   --bg-color: #fafafa;
@@ -669,6 +624,8 @@ input:checked + .slider:before { transform: translateX(22px); }
 }
 .wex-modal-content {
   background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   color: var(--text-color);
   border-radius: 16px;
   min-width: 260px;
@@ -909,4 +866,204 @@ input:checked + .slider:before { transform: translateX(22px); }
 }
 .unfinder-item:hover {
   background: var(--hover-bg, rgba(0,0,0,0.04));
+}
+
+/* =========================================================
+   New Year / Christmas Theme (Yılbaşı Teması)
+   ========================================================= */
+.theme-option[data-theme="newyear"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(251, 191, 36, 0.65);
+}
+
+.theme-option[data-theme="newyear"]::after {
+  content: "🎄";
+  font-size: 16px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+body[data-template="newyear"][data-theme="light"] {
+  --bg-color: #eef5fc;
+  --card-bg: rgba(255, 255, 255, 0.86);
+  --border-color: rgba(21, 128, 61, 0.22);
+  --shadow: 0 8px 28px rgba(15, 45, 35, 0.1);
+  background: linear-gradient(160deg, #e8f1fb 0%, #f7fbff 55%, #eaf6ef 100%);
+}
+
+body[data-template="newyear"][data-theme="dark"] {
+  --bg-color: #0b1622;
+  --card-bg: rgba(15, 29, 44, 0.78);
+  --border-color: rgba(251, 191, 36, 0.25);
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  background: radial-gradient(circle at 50% 0%, #16302b 0%, #0d1b2a 58%, #070e17 100%);
+}
+
+/* Top twinkling holiday string lights */
+body[data-template="newyear"]::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background-image:
+    radial-gradient(circle at 8px 2.5px, #ef4444 2.5px, transparent 3px),
+    radial-gradient(circle at 24px 2.5px, #fbbf24 2.5px, transparent 3px),
+    radial-gradient(circle at 40px 2.5px, #22c55e 2.5px, transparent 3px),
+    radial-gradient(circle at 56px 2.5px, #38bdf8 2.5px, transparent 3px);
+  background-size: 64px 5px;
+  background-repeat: repeat-x;
+  z-index: 10001;
+  pointer-events: none;
+  animation: nyTwinkle 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes nyTwinkle {
+  0% {
+    opacity: 0.75;
+    filter: drop-shadow(0 1px 3px rgba(251, 191, 36, 0.45));
+  }
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 1px 6px rgba(239, 68, 68, 0.7));
+  }
+}
+
+/* Gentle falling snow overlay */
+body[data-template="newyear"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10000;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, rgba(255, 255, 255, 0.55) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 85px 70px, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 140px 20px, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(2px 2px at 200px 90px, rgba(255, 255, 255, 0.4) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 265px 45px, rgba(255, 255, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 315px 110px, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+  background-size: 350px 140px;
+  animation: nySnowfall 12s linear infinite;
+}
+
+body[data-template="newyear"][data-theme="light"]::after {
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, rgba(147, 197, 253, 0.65) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 85px 70px, rgba(96, 165, 250, 0.5) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 140px 20px, rgba(147, 197, 253, 0.6) 50%, transparent 100%),
+    radial-gradient(2px 2px at 200px 90px, rgba(96, 165, 250, 0.45) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 265px 45px, rgba(147, 197, 253, 0.55) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 315px 110px, rgba(96, 165, 250, 0.5) 50%, transparent 100%);
+}
+
+@keyframes nySnowfall {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 35px 280px;
+  }
+}
+
+body[data-template="newyear"] .header h1::after {
+  content: " 🎄";
+  -webkit-text-fill-color: initial;
+  background: none;
+  font-size: 0.85em;
+  display: inline-block;
+  margin-left: 4px;
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6));
+  animation: nyTreePop 2.8s ease-in-out infinite;
+}
+
+@keyframes nyTreePop {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.1) rotate(-3deg); }
+  75% { transform: scale(1.04) rotate(3deg); }
+}
+
+body[data-template="newyear"] #unfinderView .header h1 {
+  background: var(--primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+body[data-template="newyear"] .profile-pic-container {
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.32), 0 0 8px rgba(220, 38, 38, 0.25);
+}
+
+body[data-template="newyear"] .btn-primary {
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+}
+
+body[data-template="newyear"] .btn-primary:hover {
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.45);
+}
+
+body[data-template="newyear"] .progress-bar {
+  background: linear-gradient(90deg, #dc2626, #fbbf24, #16a34a);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+}
+
+/* Modals (Export, Chart, Settings, Unfinder Settings) in New Year theme */
+body[data-template="newyear"] .wex-modal-content,
+body[data-template="newyear"] .settings-content,
+body[data-template="newyear"] .unfinder-settings-panel {
+  border-color: rgba(251, 191, 36, 0.35);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), 0 0 18px rgba(251, 191, 36, 0.14);
+}
+
+body[data-template="newyear"][data-theme="light"] .wex-modal-content,
+body[data-template="newyear"][data-theme="light"] .settings-content,
+body[data-template="newyear"][data-theme="light"] .unfinder-settings-panel {
+  border-color: rgba(21, 128, 61, 0.3);
+  box-shadow: 0 12px 32px rgba(15, 45, 35, 0.16), 0 0 14px rgba(220, 38, 38, 0.08);
+}
+
+body[data-template="newyear"] .wex-modal-title,
+body[data-template="newyear"] .settings-header h3 {
+  background: var(--primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+body[data-template="newyear"] #exportModal .wex-modal-body label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+}
+
+body[data-template="newyear"] #exportModal .wex-modal-body label:hover {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.08);
+  transform: translateY(-1px);
+}
+
+body[data-template="newyear"] #exportModal input[type="radio"] {
+  accent-color: #dc2626;
+}
+
+body[data-template="newyear"][data-theme="dark"] #exportModal input[type="radio"] {
+  accent-color: #fbbf24;
+}
+
+body[data-template="newyear"] #chartRangeSelect {
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+body[data-template="newyear"] #followerChart {
+  border: 1px solid var(--border-color);
+  padding: 4px;
 }
