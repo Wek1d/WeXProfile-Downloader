@@ -98,6 +98,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     root.style.setProperty('--primary-gradient', primary);
     root.style.setProperty('--secondary-gradient', secondary);
     root.style.setProperty('--primary-color-for-check', checkColor);
+    document.body.setAttribute('data-template', template);
   }
 
 
@@ -266,13 +267,16 @@ document.addEventListener('DOMContentLoaded', async function() {
         item.className = 'unfinder-item';
         item.dataset.userId = user.id;
         item.innerHTML = `
-            <img src="${user.profile_pic_url || 'icon.png'}" class="unfinder-item-pic" onerror="this.src='icon.png'">
+            <img src="${user.profile_pic_url || 'icon.png'}" class="unfinder-item-pic">
             <div class="unfinder-item-info">
                 <div class="username">${user.username} ${user.is_verified ? '<i class="fas fa-check-circle verified-badge"></i>' : ''}</div>
                 <div class="fullname">${user.full_name || ''}</div>
             </div>
             <input type="checkbox" class="unfinder-item-checkbox">
         `;
+
+        const img = item.querySelector('.unfinder-item-pic');
+        img.onerror = function() { this.src = 'icon.png'; };
         
         const usernameDiv = item.querySelector('.username');
         usernameDiv.style.cursor = 'pointer';

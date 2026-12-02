@@ -22,6 +22,51 @@
   --preview-pink: linear-gradient(45deg, #ff69b4, #ff1493);
   --preview-newyear: linear-gradient(135deg, #0a0a1a, #1e1b4b, #2d2d44);
 
+/* Yılbaşı teması dekorasyonu — kenarlara süs, üste noel şeridi */
+[data-template="newyear"] .header::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, #ef4444, #ef4444 6px, #22c55e 6px, #22c55e 12px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+[data-template="newyear"] body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 28px;
+  background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.05) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.05) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.05) 75%, transparent);
+  background-size: 100% 40px;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+[data-template="newyear"] body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 28px;
+  background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.05) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.05) 50%, transparent 50%, transparent 75%, rgba(255,255,255,0.05) 75%, transparent);
+  background-size: 100% 40px;
+  z-index: 10000;
+  pointer-events: none;
+}
+
+[data-template="newyear"] body {
+  background:
+    linear-gradient(135deg, #0a0a1a 0%, #1e1b4b 45%, #2d2d44 100%),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.02) 2px, rgba(255,255,255,0.02) 4px);
+}
+
   --text-color: #262626;
   --bg-color: #fafafa;
   --card-bg: rgba(255, 255, 255, 0.7);
