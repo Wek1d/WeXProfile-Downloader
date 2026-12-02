@@ -116,9 +116,9 @@ If you prefer not to use an extension store or want to load the source directly:
 ## Changelog
 ### Version 3.4.2 (Latest)
 - **🎄 Festive New Year Theme** – Added a full New Year / Christmas theme with a crimson, evergreen & gold palette, twinkling top holiday lights, gentle falling snow, animated 🎄 header accent, and full Light & Dark mode support. Selectable from Settings → Color Theme.
-- **⚡ Faster unfollower scan** – Removed the slow per-user GraphQL friendship check. The scanner now fetches the followers list once and compares locally, reducing scan time from minutes to seconds for ~100 accounts. Default delays lowered for snappier performance.
-- **🔕 Quieter notifications** – Only critical errors now trigger browser notifications. Added a "Only critical errors" toggle (enabled by default). Non-Instagram pages no longer show notifications (logged to console only).
-- **📦 Version bumped to 3.4.2** and localized theme titles added for all 6 supported languages.
+- ** Faster unfollower scan** – Removed the slow per-user GraphQL friendship check. The scanner now fetches the followers list once and compares locally, reducing scan time from minutes to seconds for ~100 accounts. Default delays lowered for snappier performance.
+- ** Quieter notifications** – Only critical errors now trigger browser notifications. Added a "Only critical errors" toggle (enabled by default). Non-Instagram pages no longer show notifications (logged to console only).
+- ** Version bumped to 3.4.2** and localized theme titles added for all 6 supported languages.
 
 ### Version 3.4.1
 - **Fixed (unfollow):** Instagram removed the old `/web/friendships/{id}/unfollow/` endpoint (it returned 404). Unfollow now uses `POST /api/v1/friendships/destroy/{id}/`, sent from inside the Instagram tab with the same tokens the web app uses.
