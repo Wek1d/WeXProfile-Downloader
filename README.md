@@ -41,7 +41,11 @@
 ---
 
 ## Overview
-https://github.com/user-attachments/assets/9229aecc-c273-49a7-b32a-b2373d78275c
+<img width="461" height="259" alt="Untitled Project 1 2" src="https://github.com/user-attachments/assets/4bccf029-0d35-4ee2-a583-806c5b25eafb" />
+
+
+
+
 
 WeXProfile is a powerful **browser extension** that brings advanced Instagram analytics and download tools directly into your browser.  
 It allows you to view and download HD profile photos, analyze user statistics, and even detect unfollowers with **one-click unfollow** support — all while keeping your data fully private.
@@ -55,6 +59,7 @@ It allows you to view and download HD profile photos, analyze user statistics, a
 | **Main Tech** | Vanilla JavaScript / Manifest V3 |
 
 ## Key Features
+<img width="461" height="259" alt="Untitled Project 1 2" src="https://github.com/user-attachments/assets/b6f06209-5b4f-426a-9dbc-31290e9f3a7e" />
 
 ### Profile Analysis
 - **HD Profile Picture Downloads** - Get full resolution profile photos with a smarter 3-step fallback system
